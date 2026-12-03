@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: pip install -r requirements.txt
+      - name: unit tests
+        run: python -m unittest discover -s tests -v
+      - name: smoke (core)
+        run: python -c "from Body.v3b import Ard, Judgment; j=Judgment(Ard()); j.judge_frame('F',0,bytes([100]*192),16,12); print('ok')"
+      - name: smoke (world)
+        run: python run_limbs.py
